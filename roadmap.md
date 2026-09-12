@@ -1,11 +1,24 @@
-# CPNK 360° roadmap
+# CPNK 360° — secure real-data upgrade
 
-- [x] Design system (ivory/beige/charcoal/maroon/gold) + Instrument Serif / Plus Jakarta Sans
-- [x] Types, demo data, reactive local store
-- [x] Home portal `/` with student ID lookup + admin link
-- [x] Student profile `/student/$studentId` (hero, flip ID card + QR, snapshot, progress, teacher note, recognition, benefits, question bank, memory book, empty states)
-- [x] Invalid ID "Profile unavailable" state
-- [x] Admin console `/admin` (stats, 8 tabs, students CRUD + search/filter, add/edit dialogs, QR generator single/multi/all with PNG download)
-- [x] Demo students CPNK001–CPNK005
-- [x] Mobile + desktop checks, no horizontal scroll, no console errors
-- [ ] Future: secure backend (admin login, database, privacy controls) before real student data
+## Done
+- Lovable Cloud backend enabled.
+- Secure database created: students (demo/real flag, active/inactive/archived), tests (auto percentage),
+  achievements, attendance records, memories (pending/approved moderation), benefits, question bank
+  resources, staff roles (super_admin/admin/teacher), parent-guardian access links, audit log.
+- Row Level Security on every table; permission helpers moved to a private schema.
+- Public identity lookup function returns ONLY name, ID, class, batch, session, verified status.
+- Demo data migrated: 5 demo students + tests/achievements/memories, 11 demo partners, 26 demo chapters — all flagged DEMO.
+- Email/password sign-in and Google sign-in enabled.
+
+## Remaining (next turn)
+- [ ] `/auth` login page (email + Google), first sign-in becomes Super Admin automatically.
+- [ ] Move `/admin` under `_authenticated` + staff-role gate; keep existing admin design.
+- [ ] Server functions: public identity, private academic data (staff or linked guardian only),
+      admin CRUD for students/tests/achievements/notes/benefits/question bank/memories, audit writes.
+- [ ] Rewire student profile: public identity always; "View Academic Progress" gate for private data.
+- [ ] Rewire benefits / question bank / memory book to database records.
+- [ ] Admin: archive instead of delete, session filter, per-student test manager, guardian invites,
+      memory moderation, dashboard stats from DB, demo-vs-real badges.
+- [ ] QR codes use https://cpnk-360-identity.lovable.app (never preview/localhost).
+- [ ] Retire `src/lib/cpnk-store.ts` (localStorage) once all screens read from the database.
+- [ ] Responsive + production checks at 360/390/430/768/1024/1440.
