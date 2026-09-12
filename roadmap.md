@@ -1,11 +1,11 @@
 # CPNK 360° roadmap
 
-- [x] Design system (ivory/beige/charcoal/maroon/gold) + fonts
+- [x] Design system (ivory/beige/charcoal/maroon/gold) + Instrument Serif / Plus Jakarta Sans
 - [x] Types, demo data, reactive local store
-- [ ] Home portal `/` with student ID lookup + admin link
-- [ ] Student profile `/student/$studentId` (hero, ID card + QR, snapshot, progress, teacher note, recognition, benefits, question bank, memory book, empty states)
-- [ ] Invalid ID error state
-- [ ] Admin console `/admin` (stats, students CRUD + search/filter, add/edit modal, QR generator single/multi/all with PNG download, section previews)
-- [ ] Demo students: Aarav Sharma, Diya Patel, Rohan Verma, Ananya Iyer, Kabir Sen (batches Nucleus/Catalyst/Zenith/Foundation/Orbit)
-- [ ] Mobile checks at 360/390/430/768/1440, no horizontal scroll
-- [ ] Head metadata per route, no console errors
+- [x] Home portal `/` with student ID lookup + admin link
+- [x] Student profile `/student/$studentId` (hero, flip ID card + QR, snapshot, progress, teacher note, recognition, benefits, question bank, memory book, empty states)
+- [x] Invalid ID "Profile unavailable" state
+- [x] Admin console `/admin` (stats, 8 tabs, students CRUD + search/filter, add/edit dialogs, QR generator single/multi/all with PNG download)
+- [x] Demo students CPNK001–CPNK005
+- [x] Mobile + desktop checks, no horizontal scroll, no console errors
+- [ ] Future: secure backend (admin login, database, privacy controls) before real student data
