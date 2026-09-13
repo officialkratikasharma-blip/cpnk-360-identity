@@ -71,7 +71,6 @@ function Home() {
               </Button>
             </form>
 
-            </div>
           </div>
         </section>
 
