@@ -3,9 +3,16 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { QrCode, downloadQrPng } from "@/components/cpnk/qr-code";
 import { CpnkMark } from "@/components/cpnk/logo";
-import type { Student } from "@/lib/cpnk-types";
 
-export function DigitalIdCard({ student, url }: { student: Student; url: string }) {
+export type IdCardStudent = {
+  full_name: string;
+  student_id: string;
+  class_name: string;
+  batch: string;
+  session: string;
+};
+
+export function DigitalIdCard({ student, url }: { student: IdCardStudent; url: string }) {
   const [flipped, setFlipped] = useState(false);
 
   return (
@@ -45,9 +52,9 @@ export function DigitalIdCard({ student, url }: { student: Student; url: string 
             </div>
 
             <div className="min-w-0">
-              <p className="font-display truncate text-2xl sm:text-3xl">{student.name}</p>
+              <p className="font-display truncate text-2xl sm:text-3xl">{student.full_name}</p>
               <p className="mt-1 text-xs tracking-[0.22em] uppercase opacity-70">
-                {student.studentId}
+                {student.student_id}
               </p>
             </div>
 
@@ -55,7 +62,7 @@ export function DigitalIdCard({ student, url }: { student: Student; url: string 
               <div className="min-w-0">
                 <p className="opacity-60">Class · Batch</p>
                 <p className="truncate">
-                  {student.className} · {student.batch}
+                  {student.class_name} · {student.batch}
                 </p>
               </div>
               <div className="min-w-0 text-right">
@@ -97,7 +104,7 @@ export function DigitalIdCard({ student, url }: { student: Student; url: string 
           <Button
             className="w-full"
             onClick={() => {
-              void downloadQrPng(url, `${student.studentId}-cpnk-qr`);
+              void downloadQrPng(url, `${student.student_id}-cpnk-qr`);
               toast.success("QR downloaded");
             }}
           >

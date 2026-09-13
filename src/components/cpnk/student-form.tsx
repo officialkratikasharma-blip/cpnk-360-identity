@@ -91,7 +91,7 @@ export function StudentForm({
           />
         </Field>
         <Field label="Class">
-          <Select value={draft.class_name} onValueChange={(v) => set("class_name", v)}>
+          <Select value={draft.class_name ?? "Class 12"} onValueChange={(v) => set("class_name", v)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -105,7 +105,7 @@ export function StudentForm({
           </Select>
         </Field>
         <Field label="Batch">
-          <Select value={draft.batch} onValueChange={(v) => set("batch", v)}>
+          <Select value={draft.batch ?? "Nucleus"} onValueChange={(v) => set("batch", v)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

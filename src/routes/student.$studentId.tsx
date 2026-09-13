@@ -2,20 +2,29 @@ import { createFileRoute, Link, useParams, useRouter } from "@tanstack/react-rou
 import { SiteFooter, SiteHeader } from "@/components/cpnk/site-chrome";
 import { DemoTag, EmptyState, Pill, Section, StatCard } from "@/components/cpnk/ui";
 import { DigitalIdCard } from "@/components/cpnk/id-card";
-import { BenefitsGrid } from "@/components/cpnk/benefits";
-import { QuestionBank } from "@/components/cpnk/question-bank";
-import { MemoryBook } from "@/components/cpnk/memory-book";
+import { PerksGrid } from "@/components/cpnk/perks";
 import { Button } from "@/components/ui/button";
-import { useStudentByPublicId } from "@/lib/cpnk-store";
-import type { Student } from "@/lib/cpnk-types";
-import { useEffect, useState } from "react";
+import {
+  useActivePerks,
+  usePublicIdentity,
+  useSession,
+  useStudentRecord,
+  type StudentRecord,
+} from "@/lib/cpnk-api";
+import {
+  formatDate,
+  profileUrl,
+  progressFor,
+  testPercentage,
+  type PublicIdentity,
+} from "@/lib/cpnk-types";
 
 export const Route = createFileRoute("/student/$studentId")({
   head: ({ params }) => {
     const id = params.studentId?.toUpperCase() ?? "CPNK";
     const title = `${id} · CPNK 360° Student Profile`;
     const description =
-      "Your identity. Your progress. Your CPNK journey. Verified CPNK student profile with academic snapshot, recognition and benefits.";
+      "Your identity. Your progress. Your CPNK journey. Verified CPNK student profile with academic snapshot, recognition and CPNK perks.";
     return {
       meta: [
         { title },
@@ -31,16 +40,13 @@ export const Route = createFileRoute("/student/$studentId")({
 
 function StudentProfile() {
   const { studentId } = useParams({ from: "/student/$studentId" });
-  const { student, ready } = useStudentByPublicId(studentId);
-  const [url, setUrl] = useState("");
+  const identity = usePublicIdentity(studentId);
+  const { signedIn, ready: sessionReady } = useSession();
+  const record = useStudentRecord(studentId, sessionReady);
+  const perks = useActivePerks();
+  const url = profileUrl(studentId);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setUrl(`${window.location.origin}/student/${studentId.toUpperCase()}`);
-    }
-  }, [studentId]);
-
-  if (!ready) {
+  if (identity.isLoading || !sessionReady) {
     return (
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
@@ -58,9 +64,17 @@ function StudentProfile() {
     );
   }
 
-  if (!student) return <ProfileUnavailable />;
+  if (!identity.data) return <ProfileUnavailable />;
 
-  return <ProfileBody student={student} url={url} />;
+  return (
+    <ProfileBody
+      identity={identity.data}
+      url={url}
+      record={record.data ?? null}
+      signedIn={signedIn}
+      perks={perks.data ?? []}
+    />
+  );
 }
 
 function ProfileUnavailable() {
@@ -88,27 +102,41 @@ function ProfileUnavailable() {
   );
 }
 
-function ProfileBody({ student, url }: { student: Student; url: string }) {
+function ProfileBody({
+  identity,
+  url,
+  record,
+  signedIn,
+  perks,
+}: {
+  identity: PublicIdentity;
+  url: string;
+  record: StudentRecord | null;
+  signedIn: boolean;
+  perks: Parameters<typeof PerksGrid>[0]["perks"];
+}) {
+  const stats = record ? progressFor(record.student, record.tests) : null;
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero */}
+        {/* Hero — CPNK 360° Student Identity */}
         <section className="px-5 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-14">
           <div className="rise mx-auto w-full max-w-5xl">
             <p className="eyebrow">CPNK 360°</p>
             <h1 className="font-display mt-4 text-[2.4rem] leading-[1.05] break-words sm:text-6xl">
-              {student.name}
+              {identity.full_name}
             </h1>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Pill tone="accent">{student.studentId}</Pill>
+              <Pill tone="accent">{identity.student_id}</Pill>
               <Pill>
-                {student.className} · {student.batch}
+                {identity.class_name} · {identity.batch}
               </Pill>
-              <Pill>Academic Session {student.session}</Pill>
+              <Pill>Academic Session {identity.session}</Pill>
               <Pill tone="gold">✓ Verified CPNK Student</Pill>
-              <DemoTag />
+              {identity.is_demo && <DemoTag />}
             </div>
             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Your identity. Your progress. Your CPNK journey.
@@ -116,133 +144,149 @@ function ProfileBody({ student, url }: { student: Student; url: string }) {
           </div>
         </section>
 
-        {/* Snapshot */}
-        <Section eyebrow="Student Snapshot" title="Where you stand today." className="pt-0">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-            <StatCard label="Average" value={student.average} suffix="%" />
-            <StatCard label="Highest" value={student.highest} suffix="%" />
-            <StatCard label="Attendance" value={student.attendance} suffix="%" />
-            <StatCard label="Improvement" value={`+${student.improvement}`} suffix="%" />
-            <div className="col-span-2 lg:col-span-1">
-              <StatCard label="Tests" value={student.testsCount} note="This session" />
-            </div>
-          </div>
-        </Section>
-
-        {/* ID Card */}
-        <Section eyebrow="My CPNK ID" title="Your digital identity." className="bg-secondary/50">
-          <DigitalIdCard student={student} url={url} />
-        </Section>
-
-        {/* Progress */}
-        <Section eyebrow="Progress" title="Your Progress" headline="Test performance this session.">
-          <div className="surface overflow-hidden">
-            <div className="hidden grid-cols-[1.4fr_1.2fr_0.9fr_0.7fr_0.7fr] gap-4 border-b border-border px-6 py-4 text-[0.68rem] tracking-[0.16em] text-muted-foreground uppercase md:grid">
-              <span>Test</span>
-              <span>Subject</span>
-              <span>Date</span>
-              <span>Marks</span>
-              <span className="text-right">Percentage</span>
-            </div>
-            {student.tests.length === 0 ? (
-              <div className="px-6 py-12 text-center">
-                <p className="font-display text-xl">No tests recorded yet.</p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Your first assessment will appear here.
-                </p>
-              </div>
-            ) : (
-              student.tests.map((t) => (
-                <div
-                  key={t.id}
-                  className="grid gap-1 border-b border-border px-6 py-5 last:border-0 md:grid-cols-[1.4fr_1.2fr_0.9fr_0.7fr_0.7fr] md:items-center md:gap-4"
-                >
-                  <p className="font-medium">{t.name}</p>
-                  <p className="text-sm text-muted-foreground">{t.subject}</p>
-                  <p className="text-sm text-muted-foreground">{t.date}</p>
-                  <p className="text-sm">{t.marks}</p>
-                  <div className="mt-2 flex items-center gap-3 md:mt-0 md:justify-end">
-                    <div className="h-1 w-full max-w-24 overflow-hidden rounded-full bg-muted md:max-w-16">
-                      <div
-                        className="h-full rounded-full bg-accent"
-                        style={{ width: `${Math.min(100, t.percentage)}%` }}
-                      />
-                    </div>
-                    <span className="font-display text-lg">{t.percentage}%</span>
-                  </div>
+        {/* Academic snapshot + progress */}
+        {record && stats ? (
+          <>
+            <Section eyebrow="Academic Snapshot" title="Where you stand today." className="pt-0">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+                <StatCard label="Average" value={stats.average} suffix="%" />
+                <StatCard label="Highest" value={stats.highest} suffix="%" />
+                <StatCard label="Attendance" value={stats.attendance} suffix="%" />
+                <StatCard label="Improvement" value={`+${stats.improvement}`} suffix="%" />
+                <div className="col-span-2 lg:col-span-1">
+                  <StatCard label="Tests" value={stats.testsCount} note="This session" />
                 </div>
-              ))
-            )}
-          </div>
-        </Section>
+              </div>
+            </Section>
 
-        {/* Teacher note */}
-        <Section eyebrow="Mentorship" title="One Note From Your Teacher" className="bg-secondary/50">
-          {student.teacherNote ? (
-            <blockquote className="surface p-7 sm:p-10">
-              <p className="font-display text-xl leading-relaxed italic sm:text-2xl">
-                “{student.teacherNote}”
-              </p>
-              <footer className="mt-6 text-xs tracking-[0.16em] text-muted-foreground uppercase">
-                Faculty · Chemistry Point NK · Session {student.session}
-              </footer>
-            </blockquote>
-          ) : (
-            <EmptyState
-              title="No note yet."
-              hint="Your teacher's note will appear here after the next review."
-            />
-          )}
-        </Section>
-
-        {/* Recognition */}
-        <Section eyebrow="Recognition" title="Recognition" headline="Moments worth recording.">
-          {student.achievements.length === 0 ? (
-            <EmptyState
-              title="No achievements yet."
-              hint="Your next recognition could appear here."
-            />
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {student.achievements.map((a) => (
-                <article key={a.id} className="surface flex flex-col gap-3 p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="font-display text-xl leading-tight">{a.title}</p>
-                    <Pill tone="gold">{a.date}</Pill>
+            <Section
+              eyebrow="Progress"
+              title="Your Progress"
+              headline="Test performance this session."
+            >
+              <div className="surface overflow-hidden">
+                <div className="hidden grid-cols-[1.4fr_1.2fr_0.9fr_0.7fr_0.7fr] gap-4 border-b border-border px-6 py-4 text-[0.68rem] tracking-[0.16em] text-muted-foreground uppercase md:grid">
+                  <span>Test</span>
+                  <span>Subject</span>
+                  <span>Date</span>
+                  <span>Marks</span>
+                  <span className="text-right">Percentage</span>
+                </div>
+                {record.tests.length === 0 ? (
+                  <div className="px-6 py-12 text-center">
+                    <p className="font-display text-xl">No tests recorded yet.</p>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      Your test performance will appear here.
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{a.description}</p>
-                </article>
-              ))}
+                ) : (
+                  record.tests.map((t) => (
+                    <div
+                      key={t.id}
+                      className="grid gap-1 border-b border-border px-6 py-5 last:border-0 md:grid-cols-[1.4fr_1.2fr_0.9fr_0.7fr_0.7fr] md:items-center md:gap-4"
+                    >
+                      <p className="font-medium">{t.name}</p>
+                      <p className="text-sm text-muted-foreground">{t.subject}</p>
+                      <p className="text-sm text-muted-foreground">{formatDate(t.test_date)}</p>
+                      <p className="text-sm">
+                        {Number(t.marks_obtained)} / {Number(t.max_marks)}
+                      </p>
+                      <div className="mt-2 flex items-center gap-3 md:mt-0 md:justify-end">
+                        <div className="h-1 w-full max-w-24 overflow-hidden rounded-full bg-muted md:max-w-16">
+                          <div
+                            className="h-full rounded-full bg-accent"
+                            style={{ width: `${Math.min(100, testPercentage(t))}%` }}
+                          />
+                        </div>
+                        <span className="font-display text-lg">{testPercentage(t)}%</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Section>
+
+            {/* Teacher note */}
+            <Section
+              eyebrow="Mentorship"
+              title="One Note From Your Teacher"
+              className="bg-secondary/50"
+            >
+              {record.student.teacher_note ? (
+                <blockquote className="surface p-7 sm:p-10">
+                  <p className="font-display text-xl leading-relaxed italic sm:text-2xl">
+                    “{record.student.teacher_note}”
+                  </p>
+                  <footer className="mt-6 text-xs tracking-[0.16em] text-muted-foreground uppercase">
+                    {record.student.teacher_note_by ?? "Faculty"} · Chemistry Point NK ·{" "}
+                    {record.student.teacher_note_updated_at
+                      ? formatDate(record.student.teacher_note_updated_at)
+                      : `Session ${identity.session}`}
+                  </footer>
+                </blockquote>
+              ) : (
+                <EmptyState
+                  title="No note yet."
+                  hint="Your teacher's note will appear here after the next review."
+                />
+              )}
+            </Section>
+
+            {/* Recognition */}
+            <Section eyebrow="Recognition" title="Recognition" headline="What makes you special.">
+              {record.recognitions.length === 0 ? (
+                <EmptyState
+                  title="No recognitions yet."
+                  hint="Recognition will appear here when added by CPNK."
+                />
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {record.recognitions.map((a) => (
+                    <article key={a.id} className="surface flex flex-col gap-3 p-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="font-display text-xl leading-tight">{a.title}</p>
+                        <Pill tone="gold">{formatDate(a.achieved_on)}</Pill>
+                      </div>
+                      {a.achievement_type && <Pill>{a.achievement_type}</Pill>}
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {a.description}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </Section>
+          </>
+        ) : (
+          <Section eyebrow="Academic Record" title="Protected information." className="pt-0">
+            <div className="surface flex flex-col items-center gap-3 px-6 py-14 text-center">
+              <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+              <p className="font-display text-xl">Academic details are private.</p>
+              <p className="max-w-md text-sm text-muted-foreground">
+                Marks, attendance, teacher notes and recognition are visible only to CPNK staff and
+                the student's authorised family account.
+              </p>
+              {!signedIn && (
+                <Button asChild className="mt-4">
+                  <Link to="/auth">Sign in to view</Link>
+                </Button>
+              )}
             </div>
-          )}
-        </Section>
+          </Section>
+        )}
 
-        {/* Benefits */}
+        {/* CPNK Perks */}
         <Section
-          eyebrow="Your CPNK Benefits"
+          eyebrow="Your CPNK Perks"
           title="Being a CPNK student has its perks."
-          headline="10+ Partner Benefits across Food, Fashion, Stationery, Lifestyle and Shopping. Demo partners shown."
           className="bg-secondary/50"
         >
-          <BenefitsGrid />
+          <PerksGrid perks={perks} />
         </Section>
 
-        {/* Question bank */}
-        <Section
-          eyebrow="Your Question Bank"
-          title="Practice smarter."
-          headline="Chapter-wise practice sets from Class 9 to Class 12."
-        >
-          <QuestionBank defaultClass={student.className} />
-        </Section>
-
-        {/* Memory book */}
-        <Section
-          eyebrow="CPNK Memory Book"
-          title="Marks will change. Memories shouldn't."
-          className="bg-secondary/50"
-        >
-          <MemoryBook memories={student.memories} />
+        {/* My CPNK ID */}
+        <Section eyebrow="My CPNK ID" title="Your digital identity.">
+          <DigitalIdCard student={identity} url={url} />
         </Section>
       </main>
 

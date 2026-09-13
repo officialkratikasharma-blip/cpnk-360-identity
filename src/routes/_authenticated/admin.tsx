@@ -674,10 +674,14 @@ function TestsTab({ students, tests }: { students: Student[]; tests: Test[] }) {
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!draft.name.trim() || !draft.subject.trim())
-                  return toast.error("Test name and subject are required.");
-                if (Number(draft.max_marks) <= 0)
-                  return toast.error("Maximum marks must be greater than zero.");
+                if (!draft.name.trim() || !draft.subject.trim()) {
+                  toast.error("Test name and subject are required.");
+                  return;
+                }
+                if (Number(draft.max_marks) <= 0) {
+                  toast.error("Maximum marks must be greater than zero.");
+                  return;
+                }
                 save.mutate(
                   {
                     ...(draft.id ? { id: draft.id } : {}),
@@ -883,7 +887,10 @@ function RecognitionTab({
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!draft.title.trim()) return toast.error("Recognition title is required.");
+                if (!draft.title.trim()) {
+                  toast.error("Recognition title is required.");
+                  return;
+                }
                 save.mutate(
                   {
                     ...(draft.id ? { id: draft.id } : {}),
@@ -1126,10 +1133,10 @@ function PerksTab() {
                   size="sm"
                   onClick={() =>
                     save.mutate(
-                      { id: p.id, ...p, status: p.status === "active" ? "inactive" : "active" },
+                      { ...p, status: p.status === "active" ? "inactive" : "active" },
                       {
                         onSuccess: () =>
-                          toast.success(p.status === "active" ? "Perk deactivated" : "Perk活 active"),
+                          toast.success(p.status === "active" ? "Perk deactivated" : "Perk activated"),
                       },
                     )
                   }
@@ -1160,8 +1167,10 @@ function PerksTab() {
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!draft.business_name.trim() || !draft.offer_title.trim())
-                  return toast.error("Business name and offer title are required.");
+                if (!draft.business_name.trim() || !draft.offer_title.trim()) {
+                  toast.error("Business name and offer title are required.");
+                  return;
+                }
                 save.mutate(
                   { ...draft } as unknown as Partial<Perk>,
                   {
