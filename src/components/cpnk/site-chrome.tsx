@@ -26,8 +26,8 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <CpnkWordmark subtle />
         <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-          Demonstration build. All students, partners and resources shown are fictional. Real
-          student records require a secure, authenticated backend.
+          CPNK 360° by Chemistry Point NK. Student records are stored securely and academic details
+          are visible only to authorised CPNK staff and family accounts.
         </p>
       </div>
     </footer>

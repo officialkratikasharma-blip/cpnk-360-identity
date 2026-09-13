@@ -129,100 +129,68 @@ export type Database = {
         }
         Relationships: []
       }
-      benefits: {
+      perks: {
         Row: {
+          address: string | null
+          business_name: string
           category: string
-          coupon_code: string | null
+          contact_number: string | null
           created_at: string
+          created_by: string | null
           description: string | null
+          discount_amount: number | null
+          discount_percent: number | null
           id: string
           is_demo: boolean
           logo_url: string | null
-          offer: string
-          partner: string
+          min_purchase: number | null
+          offer_title: string
           status: Database["public"]["Enums"]["content_status"]
           updated_at: string
-          validity: string | null
+          valid_from: string | null
+          valid_to: string | null
         }
         Insert: {
-          category: string
-          coupon_code?: string | null
+          address?: string | null
+          business_name: string
+          category?: string
+          contact_number?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
+          discount_amount?: number | null
+          discount_percent?: number | null
           id?: string
           is_demo?: boolean
           logo_url?: string | null
-          offer: string
-          partner: string
+          min_purchase?: number | null
+          offer_title: string
           status?: Database["public"]["Enums"]["content_status"]
           updated_at?: string
-          validity?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
         }
         Update: {
+          address?: string | null
+          business_name?: string
           category?: string
-          coupon_code?: string | null
+          contact_number?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
+          discount_amount?: number | null
+          discount_percent?: number | null
           id?: string
           is_demo?: boolean
           logo_url?: string | null
-          offer?: string
-          partner?: string
+          min_purchase?: number | null
+          offer_title?: string
           status?: Database["public"]["Enums"]["content_status"]
           updated_at?: string
-          validity?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
         }
         Relationships: []
-      }
-      memories: {
-        Row: {
-          caption: string | null
-          category: string
-          created_at: string
-          id: string
-          image_url: string | null
-          memory_date: string | null
-          status: Database["public"]["Enums"]["content_status"]
-          student_uuid: string
-          submitted_by: string | null
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          caption?: string | null
-          category?: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          memory_date?: string | null
-          status?: Database["public"]["Enums"]["content_status"]
-          student_uuid: string
-          submitted_by?: string | null
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          caption?: string | null
-          category?: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          memory_date?: string | null
-          status?: Database["public"]["Enums"]["content_status"]
-          student_uuid?: string
-          submitted_by?: string | null
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "memories_student_uuid_fkey"
-            columns: ["student_uuid"]
-            isOneToOne: false
-            referencedRelation: "students"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       profiles: {
         Row: {
@@ -242,57 +210,6 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
-        }
-        Relationships: []
-      }
-      question_bank_resources: {
-        Row: {
-          chapter: string
-          class_name: string
-          created_at: string
-          description: string | null
-          id: string
-          is_demo: boolean
-          level: string | null
-          question_count: number | null
-          resource_type: string
-          resource_url: string | null
-          status: Database["public"]["Enums"]["content_status"]
-          subject: string
-          title: string | null
-          updated_at: string
-        }
-        Insert: {
-          chapter: string
-          class_name: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_demo?: boolean
-          level?: string | null
-          question_count?: number | null
-          resource_type?: string
-          resource_url?: string | null
-          status?: Database["public"]["Enums"]["content_status"]
-          subject: string
-          title?: string | null
-          updated_at?: string
-        }
-        Update: {
-          chapter?: string
-          class_name?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_demo?: boolean
-          level?: string | null
-          question_count?: number | null
-          resource_type?: string
-          resource_url?: string | null
-          status?: Database["public"]["Enums"]["content_status"]
-          subject?: string
-          title?: string | null
-          updated_at?: string
         }
         Relationships: []
       }
@@ -355,6 +272,8 @@ export type Database = {
           student_id: string
           subjects: string[] | null
           teacher_note: string | null
+          teacher_note_by: string | null
+          teacher_note_updated_at: string | null
           updated_at: string
         }
         Insert: {
@@ -377,6 +296,8 @@ export type Database = {
           student_id: string
           subjects?: string[] | null
           teacher_note?: string | null
+          teacher_note_by?: string | null
+          teacher_note_updated_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -399,6 +320,8 @@ export type Database = {
           student_id?: string
           subjects?: string[] | null
           teacher_note?: string | null
+          teacher_note_by?: string | null
+          teacher_note_updated_at?: string | null
           updated_at?: string
         }
         Relationships: []

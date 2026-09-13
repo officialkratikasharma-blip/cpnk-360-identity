@@ -4,7 +4,6 @@ import { SiteFooter, SiteHeader } from "@/components/cpnk/site-chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/cpnk/ui";
-import { useStudents } from "@/lib/cpnk-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Look up your CPNK digital student identity: profile, progress, recognition, benefits, question bank and memory book.",
+          "Look up your CPNK digital student identity: profile, progress, recognition and CPNK perks.",
       },
       { property: "og:title", content: "CPNK 360° — Chemistry Point NK" },
       {
@@ -28,7 +27,6 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [value, setValue] = useState("");
   const navigate = useNavigate();
-  const { students, ready } = useStudents();
 
   const go = (id: string) => {
     const trimmed = id.trim().toUpperCase();
@@ -73,20 +71,6 @@ function Home() {
               </Button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="text-xs tracking-[0.16em] text-muted-foreground uppercase">
-                Demo IDs
-              </span>
-              {(ready ? students : []).slice(0, 5).map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => go(s.studentId)}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-xs tracking-wide transition-colors hover:border-accent hover:text-accent"
-                >
-                  {s.studentId}
-                </button>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -96,9 +80,7 @@ function Home() {
               ["Digital Student ID", "A verified, scannable CPNK identity for every student."],
               ["Academic Snapshot", "Average, highest, attendance and improvement at a glance."],
               ["Recognition", "Achievements recorded and presented with care."],
-              ["CPNK Benefits", "10+ partner perks across food, fashion and lifestyle."],
-              ["Question Bank", "Chapter-wise practice for Class 9 to Class 12."],
-              ["Memory Book", "Marks will change. Memories shouldn't."],
+              ["CPNK Perks", "Partner offers for every CPNK student, kept up to date by CPNK."],
             ].map(([title, copy]) => (
               <article key={title} className="surface p-6">
                 <p className="font-display text-xl">{title}</p>

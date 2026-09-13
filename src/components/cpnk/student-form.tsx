@@ -10,95 +10,88 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { makeId } from "@/lib/cpnk-store";
 import {
   BATCH_OPTIONS,
   CLASS_OPTIONS,
   DEFAULT_SESSION,
-  type Achievement,
+  STUDENT_STATUS_OPTIONS,
   type Student,
-  type TestResult,
 } from "@/lib/cpnk-types";
 
-export function emptyStudent(suggestedId: string): Student {
+export type StudentDraft = Partial<Student> & { student_id: string; full_name: string };
+
+export function emptyStudent(suggestedId: string): StudentDraft {
   return {
-    id: makeId(),
-    name: "",
-    studentId: suggestedId,
-    className: "Class 12",
+    student_id: suggestedId,
+    full_name: "",
+    class_name: "Class 12",
     batch: "Nucleus",
     session: DEFAULT_SESSION,
-    attendance: 90,
-    average: 80,
-    highest: 90,
+    status: "active",
+    photo_url: "",
+    attendance: 0,
     improvement: 0,
-    testsCount: 0,
-    teacherNote: "",
-    tests: [],
-    achievements: [],
-    memories: [],
+    average_override: null,
+    highest_override: null,
+    teacher_note: "",
+    teacher_note_by: "",
+    is_demo: false,
   };
 }
 
 export function StudentForm({
   initial,
+  saving,
   onSubmit,
   onCancel,
 }: {
-  initial: Student;
-  onSubmit: (s: Student) => void;
+  initial: StudentDraft;
+  saving?: boolean;
+  onSubmit: (s: StudentDraft) => void;
   onCancel: () => void;
 }) {
-  const [draft, setDraft] = useState<Student>(initial);
+  const [draft, setDraft] = useState<StudentDraft>(initial);
   const [error, setError] = useState<string | null>(null);
 
-  const set = <K extends keyof Student>(key: K, value: Student[K]) =>
+  const set = <K extends keyof StudentDraft>(key: K, value: StudentDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
-  const num = (v: string) => Math.max(0, Math.min(100, Number(v) || 0));
-
-  const addTest = () =>
-    set("tests", [
-      ...draft.tests,
-      { id: makeId(), name: "", subject: "", date: "", marks: "", percentage: 0 } as TestResult,
-    ]);
-
-  const addAchievement = () =>
-    set("achievements", [
-      ...draft.achievements,
-      { id: makeId(), title: "", description: "", date: "" } as Achievement,
-    ]);
+  const pct = (v: string) => Math.max(0, Math.min(100, Number(v) || 0));
+  const optPct = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(100, Number(v) || 0)));
 
   return (
     <form
       className="grid gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!draft.name.trim()) return setError("Student name is required.");
-        if (!/^CPNK\d{3,}$/i.test(draft.studentId.trim()))
+        if (!draft.full_name.trim()) return setError("Student name is required.");
+        if (!/^CPNK\d{3,}$/i.test(draft.student_id.trim()))
           return setError("Student ID must look like CPNK001.");
         setError(null);
         onSubmit({
           ...draft,
-          name: draft.name.trim(),
-          studentId: draft.studentId.trim().toUpperCase(),
-          testsCount: draft.tests.length || draft.testsCount,
+          full_name: draft.full_name.trim(),
+          student_id: draft.student_id.trim().toUpperCase(),
         });
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name">
-          <Input value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder="Aarav Sharma" />
+        <Field label="Full name">
+          <Input
+            value={draft.full_name}
+            onChange={(e) => set("full_name", e.target.value)}
+            placeholder="Aarav Sharma"
+          />
         </Field>
         <Field label="Student ID">
           <Input
-            value={draft.studentId}
-            onChange={(e) => set("studentId", e.target.value.toUpperCase())}
+            value={draft.student_id}
+            onChange={(e) => set("student_id", e.target.value.toUpperCase())}
             placeholder="CPNK006"
           />
         </Field>
         <Field label="Class">
-          <Select value={draft.className} onValueChange={(v) => set("className", v)}>
+          <Select value={draft.class_name ?? "Class 12"} onValueChange={(v) => set("class_name", v)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -112,7 +105,7 @@ export function StudentForm({
           </Select>
         </Field>
         <Field label="Batch">
-          <Select value={draft.batch} onValueChange={(v) => set("batch", v)}>
+          <Select value={draft.batch ?? "Nucleus"} onValueChange={(v) => set("batch", v)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -125,143 +118,92 @@ export function StudentForm({
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Session">
-          <Input value={draft.session} onChange={(e) => set("session", e.target.value)} />
-        </Field>
-        <Field label="Tests count">
+        <Field label="Academic session">
           <Input
-            inputMode="numeric"
-            value={String(draft.testsCount)}
-            onChange={(e) => set("testsCount", Number(e.target.value) || 0)}
+            value={draft.session ?? ""}
+            onChange={(e) => set("session", e.target.value)}
           />
         </Field>
+        <Field label="Status">
+          <Select
+            value={draft.status ?? "active"}
+            onValueChange={(v) => set("status", v as Student["status"])}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STUDENT_STATUS_OPTIONS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s[0]!.toUpperCase() + s.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Profile photo URL (optional)">
+            <Input
+              value={draft.photo_url ?? ""}
+              onChange={(e) => set("photo_url", e.target.value)}
+              placeholder="https://…"
+            />
+          </Field>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Field label="Attendance %">
           <Input
             inputMode="numeric"
-            value={String(draft.attendance)}
-            onChange={(e) => set("attendance", num(e.target.value))}
-          />
-        </Field>
-        <Field label="Average %">
-          <Input
-            inputMode="numeric"
-            value={String(draft.average)}
-            onChange={(e) => set("average", num(e.target.value))}
-          />
-        </Field>
-        <Field label="Highest %">
-          <Input
-            inputMode="numeric"
-            value={String(draft.highest)}
-            onChange={(e) => set("highest", num(e.target.value))}
+            value={String(draft.attendance ?? 0)}
+            onChange={(e) => set("attendance", pct(e.target.value))}
           />
         </Field>
         <Field label="Improvement %">
           <Input
             inputMode="numeric"
-            value={String(draft.improvement)}
-            onChange={(e) => set("improvement", num(e.target.value))}
+            value={String(draft.improvement ?? 0)}
+            onChange={(e) => set("improvement", pct(e.target.value))}
+          />
+        </Field>
+        <Field label="Average override">
+          <Input
+            inputMode="numeric"
+            placeholder="Auto"
+            value={draft.average_override == null ? "" : String(draft.average_override)}
+            onChange={(e) => set("average_override", optPct(e.target.value))}
+          />
+        </Field>
+        <Field label="Highest override">
+          <Input
+            inputMode="numeric"
+            placeholder="Auto"
+            value={draft.highest_override == null ? "" : String(draft.highest_override)}
+            onChange={(e) => set("highest_override", optPct(e.target.value))}
           />
         </Field>
       </div>
+      <p className="-mt-3 text-xs text-muted-foreground">
+        Leave the overrides empty to calculate Average and Highest from the student's recorded tests.
+      </p>
 
-      <Field label="Teacher note">
-        <Textarea
-          rows={3}
-          value={draft.teacherNote}
-          onChange={(e) => set("teacherNote", e.target.value)}
-          placeholder="A short, personal note for this student."
-        />
-      </Field>
-
-      <div>
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="eyebrow">Test results</p>
-          <Button type="button" variant="outline" size="sm" onClick={addTest}>
-            Add test
-          </Button>
-        </div>
-        <div className="grid gap-3">
-          {draft.tests.map((t, i) => (
-            <div key={t.id} className="surface grid gap-2 p-4 sm:grid-cols-5">
-              {(
-                [
-                  ["name", "Test"],
-                  ["subject", "Subject"],
-                  ["date", "Date"],
-                  ["marks", "Marks"],
-                  ["percentage", "%"],
-                ] as const
-              ).map(([key, label]) => (
-                <Input
-                  key={key}
-                  placeholder={label}
-                  value={String(t[key])}
-                  onChange={(e) => {
-                    const next = [...draft.tests];
-                    next[i] = {
-                      ...t,
-                      [key]: key === "percentage" ? num(e.target.value) : e.target.value,
-                    };
-                    set("tests", next);
-                  }}
-                />
-              ))}
-              <button
-                type="button"
-                className="text-left text-xs text-destructive sm:col-span-5"
-                onClick={() => set("tests", draft.tests.filter((x) => x.id !== t.id))}
-              >
-                Remove test
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="eyebrow">Achievements</p>
-          <Button type="button" variant="outline" size="sm" onClick={addAchievement}>
-            Add achievement
-          </Button>
-        </div>
-        <div className="grid gap-3">
-          {draft.achievements.map((a, i) => (
-            <div key={a.id} className="surface grid gap-2 p-4 sm:grid-cols-3">
-              {(
-                [
-                  ["title", "Title"],
-                  ["description", "Description"],
-                  ["date", "Date"],
-                ] as const
-              ).map(([key, label]) => (
-                <Input
-                  key={key}
-                  placeholder={label}
-                  value={a[key]}
-                  onChange={(e) => {
-                    const next = [...draft.achievements];
-                    next[i] = { ...a, [key]: e.target.value };
-                    set("achievements", next);
-                  }}
-                />
-              ))}
-              <button
-                type="button"
-                className="text-left text-xs text-destructive sm:col-span-3"
-                onClick={() =>
-                  set("achievements", draft.achievements.filter((x) => x.id !== a.id))
-                }
-              >
-                Remove achievement
-              </button>
-            </div>
-          ))}
-        </div>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Field label="Teacher note">
+          <Textarea
+            rows={3}
+            value={draft.teacher_note ?? ""}
+            onChange={(e) => set("teacher_note", e.target.value)}
+            placeholder="A short, personal note for this student."
+          />
+        </Field>
+        <Field label="Teacher name (optional)">
+          <Input
+            value={draft.teacher_note_by ?? ""}
+            onChange={(e) => set("teacher_note_by", e.target.value)}
+            placeholder="NK Sir"
+          />
+        </Field>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -270,7 +212,9 @@ export function StudentForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit">Save student</Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Save student"}
+        </Button>
       </div>
     </form>
   );
